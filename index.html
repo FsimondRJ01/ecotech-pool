@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a2e1a">
@@ -126,6 +125,9 @@ body{min-height:100%;height:100%;background:#061a0e;font-family:-apple-system,Bl
 .btn-blue {background:linear-gradient(135deg,#004e8a,#0078d4);color:#fff;box-shadow:0 4px 16px rgba(0,120,212,.2)}
 .btn-teal {background:linear-gradient(135deg,#006654,#00a38a);color:#fff}
 .btn-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn-3col .btn{padding:14px 4px;font-size:14px}
+.btn.ativo{box-shadow:0 0 0 2px var(--accent),0 0 14px rgba(76,217,100,.35)}
 .btn-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .auto-btn{padding:11px 4px;border-radius:11px;border:1px solid var(--border);background:rgba(76,217,100,.07);color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:.2s}
 .auto-btn:active,.auto-btn.sel{background:var(--accent);color:#061a0e;border-color:var(--accent)}
@@ -344,10 +346,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           Efeito automático
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px" id="efeito-status">Modo atual: Desligado</div>
-        <div class="btn-2col">
-          <button class="btn btn-blue" onclick="setEfeito(2)">🌈 Ligar Fade</button>
-          <button class="btn btn-dim" onclick="setEfeito(0)">⏹ Desligar Fade</button>
+        <div class="btn-3col">
+          <button class="btn btn-blue" id="ef-2" onclick="setEfeito(2)">🌈 Fade</button>
+          <button class="btn btn-teal" id="ef-1" onclick="setEfeito(1)">🔄 Ciclo</button>
+          <button class="btn btn-dim" id="ef-0" onclick="setEfeito(0)">⏹ Parar</button>
         </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4"><b>Fade</b>: transição suave entre as cores · <b>Ciclo</b>: troca de cor em blocos, sem transição</div>
       </div>
     </div>
 
@@ -429,6 +433,7 @@ function _applyState(d){
   if(d.efeito!==undefined){
     const nomes={0:'Desligado',1:'Ciclo de cores',2:'Fade contínuo'};
     document.getElementById('efeito-status').textContent='Modo atual: '+(nomes[d.efeito]||'Desligado');
+    [0,1,2].forEach(k=>{const b=document.getElementById('ef-'+k); if(b) b.classList.toggle('ativo', d.efeito===k);});
   }
 }
 
@@ -530,7 +535,7 @@ async function setEfeito(tipo){
   try{
     const d=await req('/api/led/efeito?tipo='+tipo);
     applyState(d);
-    const nomes={0:'Fade desligado',2:'Fade contínuo ativado'};
+    const nomes={0:'Efeito desligado',1:'Ciclo de cores ativado',2:'Fade contínuo ativado'};
     addLog(nomes[tipo]||'Efeito alterado','ok');
     toast(nomes[tipo]||'Efeito alterado','ok');
   }catch(e){addLog('Erro ao alterar efeito','err');toast('Erro ao alterar efeito','err');}
